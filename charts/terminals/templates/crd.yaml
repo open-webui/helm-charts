@@ -1,4 +1,5 @@
 {{- if .Values.crd.install }}
+# Keep in sync with manifests/terminal-crd.yaml of the pinned open-webui/terminals version.
 apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
@@ -28,15 +29,37 @@ spec:
             spec:
               type: object
               required:
-                - userId
+                - templateId
               properties:
-                userId:
+                templateId:
                   type: string
                   description: Open WebUI user ID that owns this terminal.
+                contextId:
+                  type: string
+                  default: "default"
+                  description: >-
+                    Optional runtime context for separate terminal environments.
+                    v1 supports "default", "chat:<chat_id>", and
+                    "automation:<automation_id>".
                 image:
                   type: string
                   default: "ghcr.io/open-webui/open-terminal:latest"
-                  description: Container image for the Open Terminal instance.
+                  description: Container image for the Open Terminal environment.
+                imagePullPolicy:
+                  type: string
+                  enum: ["Always", "IfNotPresent", "Never"]
+                  description: >-
+                    Pull policy for the image. When omitted, Kubernetes pulls
+                    :latest and untagged images on every start and other tags
+                    only when missing.
+                podTemplate:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  description: >-
+                    Optional PodTemplate-style metadata/spec overrides merged
+                    into the generated machine pod. Operator-managed identity,
+                    owner reference, auth, and service wiring remain controlled
+                    by the operator.
                 resources:
                   type: object
                   properties:
@@ -61,9 +84,22 @@ spec:
                 idleTimeoutMinutes:
                   type: integer
                   default: 30
-                  minimum: 1
+                  minimum: 0
                   description: >-
-                    Minutes of inactivity before the terminal pod is stopped.
+                    Minutes of inactivity before the terminal pod is stopped. 0 disables idle cleanup.
+                restricted:
+                  type: boolean
+                  default: false
+                  description: >-
+                    Apply restricted Kubernetes/OpenShift-safe pod defaults.
+                podSecurityContext:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  description: Pod securityContext copied to the terminal pod.
+                containerSecurityContext:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  description: Container securityContext copied to the terminal container.
                 packages:
                   type: array
                   items:
@@ -76,25 +112,24 @@ spec:
                     type: string
                   default: []
                   description: Pip packages to pre-install in the terminal.
+                env:
+                  type: object
+                  additionalProperties:
+                    type: string
+                  default: {}
+                  description: Environment variables passed to the terminal container.
                 persistence:
                   type: object
                   properties:
                     enabled:
                       type: boolean
-                      default: {{ .Values.terminalDefaults.persistence.enabled }}
+                      default: true
                     size:
                       type: string
-                      default: {{ .Values.terminalDefaults.persistence.size | quote }}
+                      default: "1Gi"
                     storageClass:
                       type: string
-                      {{- with .Values.terminalDefaults.persistence.storageClass }}
-                      default: {{ . | quote }}
-                      {{- end }}
-                      description: >-
-                        StorageClass for the terminal PVC. If unset, the cluster's
-                        default StorageClass is used (recommended for managed
-                        Kubernetes such as EKS, GKE, AKS). Set explicitly to ""
-                        to disable dynamic provisioning.
+                      default: ""
             status:
               type: object
               properties:
@@ -143,9 +178,9 @@ spec:
       subresources:
         status: {}
       additionalPrinterColumns:
-        - name: User
+        - name: Template
           type: string
-          jsonPath: .spec.userId
+          jsonPath: .spec.templateId
         - name: Phase
           type: string
           jsonPath: .status.phase
@@ -156,4 +191,7 @@ spec:
         - name: Last Activity
           type: date
           jsonPath: .status.lastActivityAt
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
 {{- end }}

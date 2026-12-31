@@ -41,7 +41,7 @@ spec:
             - name: TERMINALS_KUBERNETES_IMAGE
               value: {{ .Values.orchestrator.terminalImage | quote }}
             {{- if .Values.orchestrator.terminalImagePullPolicy }}
-            - name: TERMINALS_KUBERNETES_IMAGE_PULL_POLICY
+            - name: TERMINALS_IMAGE_PULL_POLICY
               value: {{ .Values.orchestrator.terminalImagePullPolicy | quote }}
             {{- end }}
             - name: TERMINALS_API_KEY
@@ -51,6 +51,18 @@ spec:
                   key: api-key
             - name: TERMINALS_IDLE_TIMEOUT_MINUTES
               value: {{ .Values.orchestrator.idleTimeoutMinutes | quote }}
+            {{- if .Values.terminalDefaults.persistence.enabled }}
+            - name: TERMINALS_KUBERNETES_STORAGE_SIZE
+              value: {{ .Values.terminalDefaults.persistence.size | quote }}
+            {{- if .Values.terminalDefaults.persistence.storageClass }}
+            - name: TERMINALS_KUBERNETES_STORAGE_CLASS
+              value: {{ .Values.terminalDefaults.persistence.storageClass | quote }}
+            {{- end }}
+            {{- else }}
+            # Empty size = ephemeral terminals by default
+            - name: TERMINALS_KUBERNETES_STORAGE_SIZE
+              value: ""
+            {{- end }}
             {{- if .Values.orchestrator.extraEnvVars }}
             {{- include "terminals.env" (dict "envVars" .Values.orchestrator.extraEnvVars "root" .) | nindent 12 }}
             {{- end }}
