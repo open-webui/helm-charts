@@ -5,6 +5,17 @@ All notable changes to the Terminals Helm chart will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.2.0]
+
+### Fixed
+
+- Mount an `emptyDir` at `/app/data` when `orchestrator.persistence.enabled` is
+  false, so the orchestrator starts on restricted clusters with a read-only
+  root filesystem (e.g. OpenShift)
+  ([#460](https://github.com/open-webui/helm-charts/issues/460)). Previously no
+  volume was mounted and the orchestrator crashed on startup. The mounted
+  directory is ephemeral; enable `orchestrator.persistence` to keep data.
+
 ## [v1.1.0]
 
 ### Added

@@ -1,6 +1,6 @@
 # terminals
 
-![Version: 1.1.0](https://img.shields.io/badge/Version-1.1.0-informational?style=flat-square) ![AppVersion: 0.19.4](https://img.shields.io/badge/AppVersion-0.19.4-informational?style=flat-square)
+![Version: 1.2.0](https://img.shields.io/badge/Version-1.2.0-informational?style=flat-square) ![AppVersion: 0.19.4](https://img.shields.io/badge/AppVersion-0.19.4-informational?style=flat-square)
 
 Terminals: Kubernetes operator and orchestrator for per-user Open Terminal instances
 
@@ -48,7 +48,7 @@ Terminals: Kubernetes operator and orchestrator for per-user Open Terminal insta
 | orchestrator.idleTimeoutMinutes | int | `30` | Idle timeout in minutes for spawned terminal pods (0 = disabled) |
 | orchestrator.livenessProbe | object | `{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":5,"periodSeconds":15}` | Liveness probe for the orchestrator container. Set to null to disable. |
 | orchestrator.nodeSelector | object | `{}` | Node labels for orchestrator pod assignment |
-| orchestrator.persistence | object | `{"enabled":true,"existingClaim":"","size":"1Gi","storageClass":""}` | Persist the orchestrator database (SQLite) on a PVC. When disabled, templates are lost on every orchestrator restart. To use an external database instead, set TERMINALS_DATABASE_URL via extraEnvVars. |
+| orchestrator.persistence | object | `{"enabled":true,"existingClaim":"","size":"1Gi","storageClass":""}` | Persist the orchestrator database (SQLite) on a PVC. When disabled, an emptyDir is mounted instead and templates are lost on every orchestrator restart. To use an external database instead, set TERMINALS_DATABASE_URL via extraEnvVars. |
 | orchestrator.persistence.existingClaim | string | `""` | Use an existing PVC instead of creating a new one |
 | orchestrator.persistence.size | string | `"1Gi"` | PVC size |
 | orchestrator.persistence.storageClass | string | `""` | StorageClass for the PVC. Leave empty to use the cluster's default. |
