@@ -6,6 +6,19 @@ All notable changes to the Open WebUI Helm chart will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v20.0.0]
+
+### Removed
+- Removed the Pipelines subchart from the chart. A default install no longer
+  deploys Pipelines. If you still need Pipelines, install the
+  [`pipelines` chart](https://github.com/open-webui/helm-charts/tree/main/charts/pipelines)
+  separately and point Open WebUI at it via `openaiBaseApiUrl` / `openaiBaseApiUrls`.
+
+### ⚠ BREAKING CHANGES
+- The `pipelines.*` values and the bundled Pipelines subchart are gone. Remove
+  `pipelines.*` keys from your values and uninstall the released Pipelines
+  subchart resources if you had `pipelines.enabled: true`.
+
 ## [v19.0.0]
 
 ### Changed
