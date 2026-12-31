@@ -87,16 +87,12 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          {{- if or .Values.orchestrator.persistence.enabled .Values.orchestrator.extraVolumeMounts }}
           volumeMounts:
-            {{- if .Values.orchestrator.persistence.enabled }}
             - name: data
               mountPath: /app/data
-            {{- end }}
             {{- with .Values.orchestrator.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
-          {{- end }}
       {{- with .Values.orchestrator.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -109,15 +105,17 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or .Values.orchestrator.persistence.enabled .Values.orchestrator.extraVolumes }}
       volumes:
-        {{- if .Values.orchestrator.persistence.enabled }}
         - name: data
+          {{- if .Values.orchestrator.persistence.enabled }}
           persistentVolumeClaim:
             claimName: {{ .Values.orchestrator.persistence.existingClaim | default (printf "%s-orchestrator" (include "terminals.fullname" .)) }}
-        {{- end }}
+          {{- else }}
+          # Read-only root filesystems (restricted clusters) still need a
+          # writable data dir; contents are lost on restart.
+          emptyDir: {}
+          {{- end }}
         {{- with .Values.orchestrator.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-      {{- end }}
 
