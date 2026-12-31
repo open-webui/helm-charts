@@ -1,6 +1,6 @@
 # open-webui
 
-![Version: 20.2.0](https://img.shields.io/badge/Version-20.2.0-informational?style=flat-square) ![AppVersion: 0.14.3](https://img.shields.io/badge/AppVersion-0.14.3-informational?style=flat-square)
+![Version: 20.2.1](https://img.shields.io/badge/Version-20.2.1-informational?style=flat-square) ![AppVersion: 0.14.3](https://img.shields.io/badge/AppVersion-0.14.3-informational?style=flat-square)
 
 Open WebUI: A User-Friendly Web Interface for Chat Interactions 👋
 
@@ -173,7 +173,7 @@ Please consult the [CHANGELOG](CHANGELOG.md) for important upgrade notes and bre
 | ollama.fullnameOverride | string | `""` | Override the Ollama subchart name. If not set, uses the release name with '-ollama' suffix for multiple instance support |
 | ollamaUrls | list | `[]` | A list of Ollama API endpoints. These can be added in lieu of automatically installing the Ollama Helm chart, or in addition to it. |
 | ollamaUrlsFromExtraEnv | bool | `false` | Disables taking Ollama Urls from `ollamaUrls`  list |
-| terminals.enabled | bool | `false` | Enable the terminals subchart (operator + orchestrator) |
+| terminals.enabled | bool | `false` | Enable the terminals subchart (operator + orchestrator). Injects TERMINALS_API_KEY and TERMINAL_SERVER_CONNECTIONS into the Open WebUI container unless you define your own with the same name via extraEnvVars or commonEnvVars. |
 | tika.enabled | bool | `false` | Automatically install Apache Tika to extend Open WebUI |
 
 ### Persistence configuration

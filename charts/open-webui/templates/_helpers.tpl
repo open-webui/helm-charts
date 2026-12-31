@@ -365,6 +365,29 @@ Accepts a dict with keys "envVars" (the env var data) and "root" (the root Helm 
 {{- end }}
 
 {{- /*
+Check whether an env var with the given name is already defined by the user.
+Accepts a dict with keys "envVars" (list style [{name, value}] or map style
+{name: value}) and "name" (the env var name to look for).
+*/ -}}
+{{- define "open-webui.envVarExists" -}}
+{{- $name := .name -}}
+{{- $envVars := .envVars -}}
+{{- $found := false -}}
+{{- if kindIs "map" $envVars }}
+  {{- if hasKey $envVars $name }}
+    {{- $found = true -}}
+  {{- end }}
+{{- else }}
+  {{- range $envVars }}
+    {{- if and (kindIs "map" .) (hasKey . "name") (eq (toString (index . "name")) $name) }}
+      {{- $found = true -}}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if $found }}true{{- end }}
+{{- end }}
+
+{{- /*
 Define a docker tag that should use for the deployment
 */ -}}
 {{- define "open-webui.tag" -}}
