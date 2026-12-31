@@ -5,6 +5,44 @@ All notable changes to the Terminals Helm chart will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.0.0]
+
+### Breaking Changes
+
+This release aligns the chart with the current Terminals release (`v0.5.2`) and
+pins all image versions instead of tracking `:latest`.
+
+- **Pinned image versions.** The operator (`ghcr.io/open-webui/terminals-operator`)
+  and orchestrator (`ghcr.io/open-webui/terminals`) now default to `0.5.2` and the
+  terminal image (`ghcr.io/open-webui/open-terminal`) to `0.19.4`. Previously all
+  three tracked `:latest`. Requires Open WebUI `0.13.4` or later.
+- **Terminal CRD updated to the operator's v0.5.2 schema.** `spec.templateId`
+  (required) replaces `spec.userId`, and `spec.imagePullPolicy` is new
+  ([#442](https://github.com/open-webui/helm-charts/issues/442)). The CRD also now
+  declares `contextId`, `env`, `podTemplate`, `restricted`, `podSecurityContext` and
+  `containerSecurityContext`, which the API server previously pruned from Terminal
+  resources without an error. Existing Terminal resources must be deleted before
+  upgrading; terminal workspaces are ephemeral by default and PVCs are retained.
+- **`terminalDefaults.persistence.*` no longer patches the CRD.** They are passed
+  to the orchestrator as `TERMINALS_KUBERNETES_STORAGE_SIZE` /
+  `TERMINALS_KUBERNETES_STORAGE_CLASS` instead. Setting
+  `terminalDefaults.persistence.enabled: false` now makes the orchestrator create
+  ephemeral terminals by default.
+- **`orchestrator.terminalImagePullPolicy` now sets `TERMINALS_IMAGE_PULL_POLICY`.**
+  The previous `TERMINALS_KUBERNETES_IMAGE_PULL_POLICY` setting no longer exists
+  upstream; the new variable applies to every backend.
+
+### Upgrade notes
+
+Upstream Terminals `0.4.0` changed its database schema, storage paths and terminal
+selection model and does not migrate automatically. An in-place chart upgrade is
+only safe for fresh installations; existing deployments should create a new
+installation (new namespace and database is simplest), migrate templates and
+workspaces following [upstream's 0.4.0 migration guide](https://github.com/open-webui/terminals/blob/main/CHANGELOG.md#moving-to-040-manually),
+and then switch traffic. Delete any remaining Terminal resources
+(`kubectl delete terminals --all -n <namespace>`) before upgrading the chart so the
+CRD schema change applies cleanly.
+
 ## [v0.7.1]
 
 ### Fixed

@@ -19,21 +19,18 @@ crd:
   install: true
 
 # --------------------------------------------------------------------------
-# Terminal CR defaults
+# Terminal defaults
 # --------------------------------------------------------------------------
-# Defaults applied to Terminal custom resources when fields are omitted.
-# These values are baked into the CRD's openAPIV3Schema defaults.
+# Applied by the orchestrator when creating Terminals
+# (TERMINALS_KUBERNETES_STORAGE_SIZE / _STORAGE_CLASS).
 terminalDefaults:
   persistence:
-    # -- Enable a PVC for each terminal by default
+    # -- Enable a PVC for each terminal by default (false = ephemeral)
     enabled: true
     # -- Default PVC size for each terminal
     size: "1Gi"
     # -- StorageClass for the terminal PVC. Leave empty to use the cluster's
-    # default StorageClass (recommended for EKS/GKE/AKS). Set to a name (e.g.
-    # "gp3") to pin a class. Note: the empty value is omitted from the CRD
-    # entirely so PVCs fall through to the cluster default; setting it to ""
-    # via a Terminal CR is still possible and disables dynamic provisioning.
+    # default StorageClass. Set to a name (e.g. "gp3") to pin a class.
     storageClass: ""
 
 # --------------------------------------------------------------------------
@@ -42,7 +39,7 @@ terminalDefaults:
 operator:
   image:
     repository: ghcr.io/open-webui/terminals-operator
-    tag: latest
+    tag: "0.5.2"
     pullPolicy: IfNotPresent
   replicaCount: 1
   resources:
@@ -95,7 +92,7 @@ operator:
 orchestrator:
   image:
     repository: ghcr.io/open-webui/terminals
-    tag: latest
+    tag: "0.5.2"
     pullPolicy: IfNotPresent
   replicaCount: 1
   service:
@@ -105,8 +102,8 @@ orchestrator:
   # -- Backend type: kubernetes-operator, kubernetes, docker, local, static
   backend: kubernetes-operator
   # -- Default image for spawned terminal pods
-  terminalImage: "ghcr.io/open-webui/open-terminal:latest"
-  # -- Pull policy for the terminal image inside spawned pods
+  terminalImage: "ghcr.io/open-webui/open-terminal:0.19.4"
+  # -- Pull policy for terminal images inside spawned pods
   terminalImagePullPolicy: IfNotPresent
   # -- Idle timeout in minutes for spawned terminal pods (0 = disabled)
   idleTimeoutMinutes: 30
