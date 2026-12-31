@@ -1,0 +1,18 @@
+{{- if and .Values.orchestrator.persistence.enabled (not .Values.orchestrator.persistence.existingClaim) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "terminals.fullname" . }}-orchestrator
+  namespace: {{ include "terminals.namespace" . }}
+  labels:
+    {{- include "terminals.orchestrator.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  {{- with .Values.orchestrator.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.orchestrator.persistence.size }}
+{{- end }}

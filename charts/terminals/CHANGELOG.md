@@ -5,6 +5,20 @@ All notable changes to the Terminals Helm chart will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v1.1.0]
+
+### Added
+
+- `orchestrator.persistence` values (`enabled` by default, `existingClaim`, `size`,
+  `storageClass`) to keep the orchestrator's SQLite database on a PVC. Previously
+  every orchestrator restart lost all templates
+  ([#456](https://github.com/open-webui/helm-charts/issues/456)). The database URL
+  is set to the mounted volume and the deployment uses `strategy: Recreate`
+  (the PVC is `ReadWriteOnce`). Upgrading from v1.0.0 creates the PVC on the
+  next `helm upgrade`.
+- `orchestrator.extraVolumes` and `orchestrator.extraVolumeMounts` for mounting
+  additional volumes into the orchestrator pod.
+
 ## [v1.0.0]
 
 ### Breaking Changes

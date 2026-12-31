@@ -7,6 +7,11 @@ metadata:
     {{- include "terminals.orchestrator.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.orchestrator.replicaCount }}
+  {{- if .Values.orchestrator.persistence.enabled }}
+  # RWO PVC: a new pod cannot mount it while the old one is still running.
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "terminals.orchestrator.selectorLabels" . | nindent 6 }}
@@ -51,6 +56,10 @@ spec:
                   key: api-key
             - name: TERMINALS_IDLE_TIMEOUT_MINUTES
               value: {{ .Values.orchestrator.idleTimeoutMinutes | quote }}
+            {{- if .Values.orchestrator.persistence.enabled }}
+            - name: TERMINALS_DATABASE_URL
+              value: "sqlite+aiosqlite:////app/data/terminals.db"
+            {{- end }}
             {{- if .Values.terminalDefaults.persistence.enabled }}
             - name: TERMINALS_KUBERNETES_STORAGE_SIZE
               value: {{ .Values.terminalDefaults.persistence.size | quote }}
@@ -78,6 +87,16 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- if or .Values.orchestrator.persistence.enabled .Values.orchestrator.extraVolumeMounts }}
+          volumeMounts:
+            {{- if .Values.orchestrator.persistence.enabled }}
+            - name: data
+              mountPath: /app/data
+            {{- end }}
+            {{- with .Values.orchestrator.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
       {{- with .Values.orchestrator.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -89,5 +108,16 @@ spec:
       {{- with .Values.orchestrator.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if or .Values.orchestrator.persistence.enabled .Values.orchestrator.extraVolumes }}
+      volumes:
+        {{- if .Values.orchestrator.persistence.enabled }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.orchestrator.persistence.existingClaim | default (printf "%s-orchestrator" (include "terminals.fullname" .)) }}
+        {{- end }}
+        {{- with .Values.orchestrator.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
 
