@@ -19,6 +19,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `pipelines.*` keys from your values and uninstall the released Pipelines
   subchart resources if you had `pipelines.enabled: true`.
 
+## [v19.3.0]
+
+### Changed
+- Updated chart appVersion to v0.14.3.
+
+## [v19.2.0]
+
+### Changed
+- Updated chart appVersion to v0.14.2.
+
+## [v19.1.0]
+
+### Changed
+- Updated chart appVersion to v0.14.1.
+
 ## [v19.0.0]
 
 ### Changed
