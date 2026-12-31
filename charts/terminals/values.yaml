@@ -107,6 +107,17 @@ orchestrator:
   terminalImagePullPolicy: IfNotPresent
   # -- Idle timeout in minutes for spawned terminal pods (0 = disabled)
   idleTimeoutMinutes: 30
+  # -- Persist the orchestrator database (SQLite) on a PVC. When disabled,
+  # templates are lost on every orchestrator restart. To use an external
+  # database instead, set TERMINALS_DATABASE_URL via extraEnvVars.
+  persistence:
+    enabled: true
+    # -- Use an existing PVC instead of creating a new one
+    existingClaim: ""
+    # -- PVC size
+    size: "1Gi"
+    # -- StorageClass for the PVC. Leave empty to use the cluster's default.
+    storageClass: ""
   # -- Readiness probe for the orchestrator container. Set to null to disable.
   readinessProbe:
     httpGet:
@@ -151,6 +162,10 @@ orchestrator:
 
   # -- Env vars added to the orchestrator deployment. Can be defined as list or map style.
   extraEnvVars: []
+  # -- Extra volumes for the orchestrator pod
+  extraVolumes: []
+  # -- Extra volume mounts for the orchestrator container
+  extraVolumeMounts: []
 
   # -- Node labels for orchestrator pod assignment
   nodeSelector: {}
