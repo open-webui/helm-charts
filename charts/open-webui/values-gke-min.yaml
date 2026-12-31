@@ -19,14 +19,6 @@ ollama:
   #   enabled: true
   #   volumeName: "example-pre-existing-pv-created-by-smb-csi"
 
-pipelines:
-  # -- Automatically install Pipelines chart to extend Open WebUI functionality using Pipelines: https://github.com/open-webui/pipelines
-  enabled: false
-  # -- Override the Pipelines subchart name. If not set, uses the release name with '-pipelines' suffix for multiple instance support
-  fullnameOverride: ""
-  # -- This section can be used to pass required environment variables to your pipelines (e.g. Langfuse hostname)
-  extraEnvVars: []
-
 tika:
   # -- Automatically install Apache Tika to extend Open WebUI
   enabled: false
@@ -200,12 +192,12 @@ service:
   labels: {}
   loadBalancerClass: ""
 
-# -- OpenAI base API URL to use. Defaults to the Pipelines service endpoint when Pipelines are enabled, and "https://api.openai.com/v1" if Pipelines are not enabled and this value is blank
+# -- OpenAI base API URL to use. Defaults to "https://api.openai.com/v1" if this value is blank
 openaiBaseApiUrl: ""
 
 # -- Env vars added to the Open WebUI deployment. Most up-to-date environment variables can be found here: https://docs.openwebui.com/getting-started/env-configuration/
 extraEnvVars:
-  # -- Default API key value for Pipelines. Should be updated in a production deployment, or be changed to the required API key if not using Pipelines
+  # -- OpenAI API key to use. Should be updated in a production deployment
   - name: OPENAI_API_KEY
     value: "0p3n-w3bu!"
   # valueFrom:

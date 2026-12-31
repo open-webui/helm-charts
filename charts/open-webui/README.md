@@ -1,6 +1,6 @@
 # open-webui
 
-![Version: 19.3.0](https://img.shields.io/badge/Version-19.3.0-informational?style=flat-square) ![AppVersion: 0.14.3](https://img.shields.io/badge/AppVersion-0.14.3-informational?style=flat-square)
+![Version: 20.0.0](https://img.shields.io/badge/Version-20.0.0-informational?style=flat-square) ![AppVersion: 0.14.3](https://img.shields.io/badge/AppVersion-0.14.3-informational?style=flat-square)
 
 Open WebUI: A User-Friendly Web Interface for Chat Interactions 👋
 
@@ -95,7 +95,6 @@ Please consult the [CHANGELOG](CHANGELOG.md) for important upgrade notes and bre
 | Repository | Name | Version |
 |------------|------|---------|
 | https://apache.jfrog.io/artifactory/tika | tika | >=2.9.0 |
-| https://helm.openwebui.com | pipelines | >=0.10.1 |
 | https://helm.openwebui.com | terminals | >=0.4.0 |
 | https://otwld.github.io/ollama-helm/ | ollama | >=0.24.0 |
 
@@ -106,13 +105,13 @@ Please consult the [CHANGELOG](CHANGELOG.md) for important upgrade notes and bre
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | enableOpenaiApi | bool | `true` | Enables the use of OpenAI APIs |
-| openaiApiKey | string | `"0p3n-w3bu!"` | OpenAI API key to use. Default API key value for Pipelines if `openaiBaseApiUrl` is blank. Should be updated in a production deployment, or be changed to the required API key if not using Pipelines (ignored if openaiApiKeyExistingSecret is set) |
+| openaiApiKey | string | `"0p3n-w3bu!"` | OpenAI API key to use. Should be updated in a production deployment (ignored if openaiApiKeyExistingSecret is set) |
 | openaiApiKeyExistingSecret | string | `""` | OpenAI API key from an existing secret |
 | openaiApiKeyExistingSecretKey | string | `""` | Key within the existing secret containing the OpenAI API key |
-| openaiApiKeys | list | `[]` | List of OpenAI API keys for each OpenAI base API URLs to use. The number of keys must match the number of URLs in `openaiBaseApiUrls` and respect the same order. If `pipelines.enabled` is true, it needs one more key (so the list length should be openaiBaseApiUrls length + 1) and the first key will be used for Pipelines. (ignored if openaiApiKeysExistingSecret is set) |
+| openaiApiKeys | list | `[]` | List of OpenAI API keys for each OpenAI base API URLs to use. The number of keys must match the number of URLs in `openaiBaseApiUrls` and respect the same order. (ignored if openaiApiKeysExistingSecret is set) |
 | openaiApiKeysExistingSecret | string | `""` | Existing secret containing all OpenAI API keys as a semicolon-separated value |
 | openaiApiKeysExistingSecretKey | string | `""` | Key within the existing secret containing the semicolon-separated OpenAI API keys |
-| openaiBaseApiUrl | string | `"https://api.openai.com/v1"` | OpenAI base API URL to use. Defaults to the Pipelines service endpoint when Pipelines are enabled, and "https://api.openai.com/v1" if Pipelines are not enabled and this value is blank |
+| openaiBaseApiUrl | string | `"https://api.openai.com/v1"` | OpenAI base API URL to use. Defaults to "https://api.openai.com/v1" if this value is blank |
 | openaiBaseApiUrls | list | `[]` | OpenAI base API URLs to use. Overwrites the value in openaiBaseApiUrl if set |
 
 ### Image configuration
@@ -174,10 +173,6 @@ Please consult the [CHANGELOG](CHANGELOG.md) for important upgrade notes and bre
 | ollama.fullnameOverride | string | `""` | Override the Ollama subchart name. If not set, uses the release name with '-ollama' suffix for multiple instance support |
 | ollamaUrls | list | `[]` | A list of Ollama API endpoints. These can be added in lieu of automatically installing the Ollama Helm chart, or in addition to it. |
 | ollamaUrlsFromExtraEnv | bool | `false` | Disables taking Ollama Urls from `ollamaUrls`  list |
-| pipelines.enabled | bool | `true` | Automatically install Pipelines chart to extend Open WebUI functionality using Pipelines: https://github.com/open-webui/pipelines |
-| pipelines.extraEnvVars | list | `[]` | This section can be used to pass required environment variables to your pipelines (e.g. Langfuse hostname) |
-| pipelines.fullnameOverride | string | `""` | Override the Pipelines subchart name. If not set, uses the release name with '-pipelines' suffix for multiple instance support |
-| pipelines.resources | object | `{}` | Resource requests/limits for the Pipelines subchart container. See the [pipelines chart's values.yaml](https://github.com/open-webui/helm-charts/blob/main/charts/pipelines/values.yaml) for the full field. |
 | terminals.enabled | bool | `false` | Enable the terminals subchart (operator + orchestrator) |
 | tika.enabled | bool | `false` | Automatically install Apache Tika to extend Open WebUI |
 
