@@ -4,6 +4,46 @@ entries:
   - annotations:
       licenses: MIT
     apiVersion: v2
+    appVersion: 0.14.3
+    created: "2027-01-01T00:55:08.231566458Z"
+    dependencies:
+    - condition: ollama.enabled
+      import-values:
+      - child: service
+        parent: ollama.service
+      name: ollama
+      repository: https://otwld.github.io/ollama-helm/
+      version: '>=0.24.0'
+    - condition: tika.enabled
+      name: tika
+      repository: https://apache.jfrog.io/artifactory/tika
+      version: '>=2.9.0'
+    - condition: terminals.enabled
+      name: terminals
+      repository: https://helm.openwebui.com
+      version: '>=0.4.0'
+    description: "Open WebUI: A User-Friendly Web Interface for Chat Interactions
+      \U0001F44B"
+    digest: 515f8aba48b80eeb95eda0e7df49eff2413e1696c2621b22bfe613bdb944cbbb
+    home: https://www.openwebui.com/
+    icon: https://raw.githubusercontent.com/open-webui/open-webui/main/static/favicon.png
+    keywords:
+    - llm
+    - chat
+    - web-ui
+    - open-webui
+    name: open-webui
+    sources:
+    - https://github.com/open-webui/helm-charts
+    - https://github.com/open-webui/open-webui/pkgs/container/open-webui
+    - https://github.com/otwld/ollama-helm/
+    - https://hub.docker.com/r/ollama/ollama
+    urls:
+    - open-webui-20.2.1.tgz
+    version: 20.2.1
+  - annotations:
+      licenses: MIT
+    apiVersion: v2
     appVersion: dev
     created: "2027-01-01T00:50:37.023922268Z"
     dependencies:
@@ -66095,4 +66135,4 @@ entries:
     urls:
     - terminals-0.1.0.tgz
     version: 0.1.0
-generated: "2027-01-01T00:50:27.994049054Z"
+generated: "2027-01-01T00:55:08.234559018Z"
