@@ -420,13 +420,21 @@ spec:
         {{- end }}
         {{- end }}
         {{- if .Values.terminals.enabled }}
+        {{- /* Skip the defaults when the user defines their own, otherwise the
+            duplicate env var names fail server-side apply. */ -}}
+        {{- $apiKeyDefined := or (include "open-webui.envVarExists" (dict "envVars" .Values.extraEnvVars "name" "TERMINALS_API_KEY")) (include "open-webui.envVarExists" (dict "envVars" .Values.commonEnvVars "name" "TERMINALS_API_KEY")) }}
+        {{- $connDefined := or (include "open-webui.envVarExists" (dict "envVars" .Values.extraEnvVars "name" "TERMINAL_SERVER_CONNECTIONS")) (include "open-webui.envVarExists" (dict "envVars" .Values.commonEnvVars "name" "TERMINAL_SERVER_CONNECTIONS")) }}
+        {{- if not $apiKeyDefined }}
         - name: "TERMINALS_API_KEY"
           valueFrom:
             secretKeyRef:
               name: {{ include "open-webui.terminals.secretName" . }}
               key: api-key
+        {{- end }}
+        {{- if not $connDefined }}
         - name: "TERMINAL_SERVER_CONNECTIONS"
           value: '[{"id":"terminals","name":"Terminals","enabled":true,"url":"{{ include "terminals.serviceEndpoint" . }}","key":"$(TERMINALS_API_KEY)","auth_type":"bearer","config":{"access_grants":[{"principal_type":"user","principal_id":"*","permission":"read"}]}}]'
+        {{- end }}
         {{- end }}
         {{- if .Values.extraEnvVars }}
           {{- include "open-webui.env" (dict "envVars" .Values.extraEnvVars "root" .) | nindent 8 }}

@@ -6,6 +6,20 @@ All notable changes to the Open WebUI Helm chart will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v20.2.1]
+
+### Fixed
+
+- Skip the default `TERMINALS_API_KEY` and `TERMINAL_SERVER_CONNECTIONS` env vars
+  when the user defines their own with the same name via `extraEnvVars` or
+  `commonEnvVars`. Previously both were injected, producing duplicate env var
+  names that failed `kubectl`/server-side apply with
+  `duplicate entries for key [name="TERMINAL_SERVER_CONNECTIONS"]`
+  ([#427](https://github.com/open-webui/helm-charts/issues/427)).
+- Skip the default `WEBUI_URL` env var when the user defines their own via
+  `commonEnvVars` (only `extraEnvVars` was checked before), avoiding the same
+  duplicate env var name failure.
+
 ## [v20.2.0]
 
 ### Added

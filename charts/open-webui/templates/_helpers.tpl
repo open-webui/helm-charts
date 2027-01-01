@@ -300,25 +300,14 @@ Render a logging env var for a component, validating value
 {{- end }}
 
 {{/*
-Return true if the user has defined a custom WEBUI_URL in extraEnvVars.
-Supports either a map or a list of maps.
+Return true if the user has defined a custom WEBUI_URL in extraEnvVars or
+commonEnvVars. Supports either a map or a list of maps.
+Convenience wrapper around "open-webui.envVarExists", kept with its original
+root-context call signature for backwards compatibility.
 Usage: {{ include "open-webui.hasCustomWebUIUrl" . }}
 */}}
 {{- define "open-webui.hasCustomWebUIUrl" -}}
-  {{- $found := false -}}
-  {{- $extra := .Values.extraEnvVars -}}
-  {{- if kindIs "map" $extra }}
-    {{- if hasKey $extra "WEBUI_URL" -}}
-      {{- $found = true -}}
-    {{- end -}}
-  {{- else if kindIs "slice" $extra }}
-    {{- range $extra }}
-      {{- if eq .name "WEBUI_URL" }}
-        {{- $found = true -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
-  {{- if $found }}true{{- end -}}
+{{- or (include "open-webui.envVarExists" (dict "envVars" .Values.extraEnvVars "name" "WEBUI_URL")) (include "open-webui.envVarExists" (dict "envVars" .Values.commonEnvVars "name" "WEBUI_URL")) -}}
 {{- end -}}
 
 {{- /*
@@ -362,6 +351,29 @@ Accepts a dict with keys "envVars" (the env var data) and "root" (the root Helm 
 {{- else }}
   {{- tpl (toYaml $envVars) $root }}
 {{- end }}
+{{- end }}
+
+{{- /*
+Check whether an env var with the given name is already defined by the user.
+Accepts a dict with keys "envVars" (list style [{name, value}] or map style
+{name: value}) and "name" (the env var name to look for).
+*/ -}}
+{{- define "open-webui.envVarExists" -}}
+{{- $name := .name -}}
+{{- $envVars := .envVars -}}
+{{- $found := false -}}
+{{- if kindIs "map" $envVars }}
+  {{- if hasKey $envVars $name }}
+    {{- $found = true -}}
+  {{- end }}
+{{- else }}
+  {{- range $envVars }}
+    {{- if and (kindIs "map" .) (hasKey . "name") (eq (toString (index . "name")) $name) }}
+      {{- $found = true -}}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if $found }}true{{- end }}
 {{- end }}
 
 {{- /*
