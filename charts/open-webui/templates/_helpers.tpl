@@ -302,23 +302,12 @@ Render a logging env var for a component, validating value
 {{/*
 Return true if the user has defined a custom WEBUI_URL in extraEnvVars.
 Supports either a map or a list of maps.
+Convenience wrapper around "open-webui.envVarExists", kept with its original
+root-context call signature for backwards compatibility.
 Usage: {{ include "open-webui.hasCustomWebUIUrl" . }}
 */}}
 {{- define "open-webui.hasCustomWebUIUrl" -}}
-  {{- $found := false -}}
-  {{- $extra := .Values.extraEnvVars -}}
-  {{- if kindIs "map" $extra }}
-    {{- if hasKey $extra "WEBUI_URL" -}}
-      {{- $found = true -}}
-    {{- end -}}
-  {{- else if kindIs "slice" $extra }}
-    {{- range $extra }}
-      {{- if eq .name "WEBUI_URL" }}
-        {{- $found = true -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
-  {{- if $found }}true{{- end -}}
+{{- include "open-webui.envVarExists" (dict "envVars" .Values.extraEnvVars "name" "WEBUI_URL") -}}
 {{- end -}}
 
 {{- /*
